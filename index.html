@@ -35,6 +35,19 @@ input:focus{outline:4px solid var(--y);outline-offset:0;box-shadow:0 0 0 3px var
 .txt strong{display:block;font-size:22px;overflow-wrap:anywhere}
 .txt span{display:block;color:var(--g);font-size:17px;margin-top:2px;overflow-wrap:anywhere}
 .warn{background:var(--w);border-radius:22px;padding:14px;margin-top:12px;font-weight:700}
+.all{display:block;width:100%;margin-top:18px;font:inherit;font-weight:900;font-size:22px;background:var(--k);color:var(--y);border:0;border-radius:18px;padding:16px;cursor:pointer}
+.all:focus-visible{outline:4px solid var(--w)}
+#full{margin-top:14px}
+#full details{background:var(--w);border-radius:18px;margin-top:10px;overflow:hidden}
+#full summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;font-weight:900;font-size:22px}
+#full summary::-webkit-details-marker{display:none}
+#full summary i{background:var(--k);color:var(--y);border-radius:12px;padding:4px 12px;font-style:normal;font-size:26px}
+#full summary em{margin-left:auto;font-style:normal;color:var(--g);font-size:16px;font-weight:700}
+#full table{width:100%;border-collapse:collapse;font-size:17px}
+#full td{padding:10px 14px;border-top:1px solid #eee;vertical-align:top;overflow-wrap:anywhere}
+#full td:first-child{font-weight:800;width:42%}
+#full td:last-child{color:var(--g)}
+.tw{max-height:70vh;overflow:auto}
 footer{margin-top:26px;font-size:16px}
 footer a{color:var(--k);font-weight:800}
 @media(max-width:420px){body{font-size:18px}.res{gap:12px}.num{min-width:88px}.num b{font-size:40px}}
@@ -60,6 +73,9 @@ footer a{color:var(--k);font-weight:800}
 </div>
 
 <div id="out" aria-live="polite"></div>
+
+<button class="all" id="allbtn" type="button" aria-expanded="false">Усі адреси</button>
+<div id="full" hidden></div>
 
 <footer>
   <p>Час та обсяг відключення остаточно визначає диспетчер АТ «Херсонобленерго» залежно від стану мереж.</p>
@@ -137,6 +153,19 @@ footer a{color:var(--k);font-weight:800}
   var t; function later(){clearTimeout(t);t=setTimeout(render,120)}
   st.addEventListener('input',later); hs.addEventListener('input',function(){
     var rows=D.filter(function(d){return d.s===st.value}); rows.length?show(st.value,rows,hs.value.trim()):later()});
+  var fb=document.getElementById('allbtn'), full=document.getElementById('full'), built=false;
+  fb.addEventListener('click',function(){
+    var open=full.hidden; full.hidden=!open;
+    fb.textContent=open?'Сховати адреси':'Усі адреси'; fb.setAttribute('aria-expanded',open);
+    if(open&&!built){
+      var g={}; D.forEach(function(d){(g[d.q]=g[d.q]||[]).push(d)});
+      full.innerHTML=Object.keys(g).sort(function(a,b){return parseFloat(a)-parseFloat(b)}).map(function(q){
+        return '<details><summary><i>'+q+'</i> черга<em>'+g[q].length+' вулиць</em></summary><div class="tw"><table>'+
+          g[q].map(function(d){return '<tr><td>'+esc(d.s)+'</td><td>'+esc(d.h||'уся вулиця')+'</td></tr>'}).join('')+'</table></div></details>';
+      }).join(''); built=true;
+    }
+    if(open) full.scrollIntoView({behavior:'smooth',block:'start'});
+  });
   render();
 })();
 </script>
